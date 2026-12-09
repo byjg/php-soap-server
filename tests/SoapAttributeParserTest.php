@@ -32,7 +32,6 @@ class SoapAttributeParserTest extends TestCase
             [
                 'soap_version' => SOAP_1_2,
                 'uri' => 'http://example.com/calculator',
-                'encoding' => 1
             ],
             $handler->soapServerOptions
         );

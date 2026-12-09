@@ -23,6 +23,10 @@
   a request from the globals that is still `php://input`.
 - `?httpmethod` with `contentType: 'application/xml'` and a non-string result: the result is now serialised
   to XML, as with `text/xml`. It used to fail with a `TypeError`.
+- `SoapHandler` passed `'encoding' => SOAP_ENCODED` (the integer `1`) to `SoapServer`, whose `encoding`
+  option is the character encoding of the strings (`'UTF-8'`, `'ISO-8859-1'`...). PHP 8.6 rejects it with a
+  `TypeError`. The option is no longer set, so `SoapServer` uses UTF-8; pass `['encoding' => '...']` in the
+  handler's `$options` for another one. `soapServerOptions` no longer contains `encoding`.
 
 ## Requirements
 

@@ -263,7 +263,6 @@ class SoapHandler
         $this->soapServerOptions = array_merge(
             [
                 'uri' => $this->namespace,
-                'encoding' => SOAP_ENCODED
             ],
             $options
         );
