@@ -299,7 +299,7 @@ class SoapHandler
      */
     public function handle(): ResponseInterface
     {
-        if ($this->request->hasHeader('soapaction')) {
+        if ($this->request->hasHeader('soapaction') || $this->isSoap12Request()) {
             return $this->createServer();
         }
 
@@ -319,6 +319,15 @@ class SoapHandler
         return $this->handleINFO();
     }
 
+    /**
+     * SOAP 1.2 sends no SOAPAction header: the action is a parameter of its Content-Type,
+     * application/soap+xml (SOAP 1.1 uses text/xml)
+     */
+    private function isSoap12Request(): bool
+    {
+        return stripos(trim($this->request->getHeaderLine('content-type')), 'application/soap+xml') === 0;
+    }
+
     // }}}
     // {{{ createServer()
     /**
@@ -333,11 +342,12 @@ class SoapHandler
         ob_start();
         $server = new SoapServer(null, $this->soapServerOptions);
         $server->setObject($this);
-        $server->handle();
+        // The body of the request this handler was given (by default, php://input)
+        $server->handle((string)$this->request->getBody());
         $output = ob_get_clean();
 
         return Response::getInstance(200)
-            ->withHeader('Content-Type', 'text/xml')
+            ->withHeader('Content-Type', $this->isSoap12Request() ? 'application/soap+xml; charset=utf-8' : 'text/xml')
             ->withBody(new MemoryStream($output));
     }
 

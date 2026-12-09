@@ -191,7 +191,7 @@ method that renders it (`handleINFO()`) is private, so a subclass cannot replace
 3. **Mobile-first CSS**: Design for mobile, enhance for desktop
 4. **Minimize JavaScript**: Keep templates fast and simple
 5. **Test with real data**: Test with actual service operations
-6. **Escape output**: Data is already escaped, don't double-escape
+6. **Escape output**: Values are not escaped by the template engine; only the example request is escaped in PHP
 :::
 
 ## Example: Minimal Template
@@ -318,10 +318,10 @@ If you get a "template not found" error:
 
 ### Variables Not Showing
 
-If variables appear blank:
+An undefined variable throws `TemplateParseException` ("Variable ... not defined."), also inside `{% if %}`:
 1. Check variable names match exactly
 2. Verify data is being passed to `$template->render()`
-3. Use `{% if variable %}` to check if variable exists
+3. Use `{{ variable | default("") }}` for a variable that may be missing
 
 ### Filter Errors
 

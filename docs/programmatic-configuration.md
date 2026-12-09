@@ -239,45 +239,25 @@ $handler = new SoapHandler(
 );
 ```
 
+Requests of both SOAP versions are answered, each in the version it arrives in (SOAP 1.2 with Content-Type
+`application/soap+xml`), whatever `soap_version` says. The generated WSDL describes a SOAP 1.1 binding, so a
+SOAP 1.2 client must be set to 1.2 itself (`new SoapClient($wsdl, ['soap_version' => SOAP_1_2])`).
+
 ## Mixing with Attributes
 
-You can mix programmatic configuration with attributes by using `SoapAttributeParser`:
-
-```php
-use ByJG\SoapServer\SoapAttributeParser;
-
-#[SoapService(serviceName: 'MixedService', namespace: 'http://example.com/')]
-class MyService
-{
-    #[SoapOperation(description: 'Defined with attributes')]
-    public function attributeMethod(string $input): string
-    {
-        return "From attribute: $input";
-    }
-}
-
-// Parse attributes
-$handler = SoapAttributeParser::parse(MyService::class);
-
-// Get existing operations
-$operations = $handler->getSoapItems();  // This method doesn't exist in current API
-
-// Add programmatic operation
-$newOperation = new SoapOperationConfig();
-// ... configure operation
-
-// Note: Current API doesn't support mixing, but you can create
-// separate services or extend the handler
-```
+Not supported. `SoapAttributeParser::parse()` returns a `SoapHandler` built from the class only, and the handler
+has no method to read or add operations. Define the service either with attributes or with
+`SoapOperationConfig`, or publish them as separate services.
 
 ## Error Handling
 
-Operations can throw exceptions which will be converted to SOAP faults:
+Throw a `SoapFault` to send a SOAP fault to the client. Another exception is not converted: it escapes
+`handle()` (uncaught, the client gets an HTTP 500). Over HTTP (`?httpmethod=<name>`), an exception is answered with `ERR|<message>`.
 
 ```php
 $operation->executor = function(array $params) {
     if ($params['denominator'] === 0) {
-        throw new Exception('Division by zero');
+        throw new SoapFault('Client', 'Division by zero');
     }
     return $params['numerator'] / $params['denominator'];
 };

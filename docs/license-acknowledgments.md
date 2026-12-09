@@ -55,7 +55,7 @@ The original PHP License required:
 
 ## License Compatibility Statement
 
-The PHP License 3.01 is permissive and allows relicensing of derivative works under different terms, including the MIT
+The PHP License 3.0 is permissive and allows relicensing of derivative works under different terms, including the MIT
 License. This project complies with the PHP License requirements by:
 
 1. **Acknowledging the original source** in this documentation
@@ -67,7 +67,7 @@ MIT License.
 
 ## Summary
 
-- **Original portions**: PHP License 3.01 (compatible with MIT)
+- **Original portions**: PHP License 3.0 (compatible with MIT)
 - **New and modified code**: MIT License
 - **Overall project license**: MIT License
 
