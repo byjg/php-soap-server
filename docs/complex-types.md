@@ -34,6 +34,9 @@ All public properties must have type hints. The library uses these to generate t
 
 ### As Parameters
 
+PHP's SoapServer decodes a complex-type parameter into a `stdClass`. Before calling the method, the parameter
+is copied into an object of its declared class (here `User`), nested complex-type properties included.
+
 ```php
 use ByJG\SoapServer\Attributes\{SoapService, SoapOperation};
 
@@ -107,7 +110,7 @@ $operation->args = [
 ];
 $operation->returnType = SoapType::Boolean;
 $operation->executor = function(array $params) {
-    $user = $params['user'];  // stdClass with user properties
+    $user = $params['user'];  // stdClass with user properties (not a User: only attribute-based services convert it)
     // Process user
     return true;
 };

@@ -56,6 +56,10 @@ The `options` array accepts standard PHP SoapServer options:
 )]
 ```
 
+Requests of both SOAP versions are answered, each in the version it arrives in (SOAP 1.2 with Content-Type
+`application/soap+xml`), whatever `soap_version` says. The generated WSDL describes a SOAP 1.1 binding, so a
+SOAP 1.2 client must be set to 1.2 itself (`new SoapClient($wsdl, ['soap_version' => SOAP_1_2])`).
+
 ### SoapOperation
 
 The `#[SoapOperation]` attribute marks a method as a SOAP operation.
@@ -229,6 +233,12 @@ class UserService
     ): array {
         // Search logic here
         return [];
+    }
+
+    private function findUserById(int $id): User
+    {
+        // Fetch from database
+        return new User();
     }
 }
 

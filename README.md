@@ -46,7 +46,7 @@ SOAP 1.1 and 1.2, complex types and arrays are supported.
 - 🎨 **Beautiful Documentation UI**: Modern, interactive HTML documentation with Jinja templates
 - 🔧 **Flexible Configuration**: Support for both attribute-based and programmatic configuration
 - 📊 **Type Safety**: Full support for complex types, arrays, and optional parameters
-- 🌐 **SOAP 1.1 & 1.2**: Support for both SOAP versions
+- 🌐 **SOAP 1.1 & 1.2**: A SOAP 1.1 request is recognised by its `SOAPAction` header, a SOAP 1.2 request by its `application/soap+xml` Content-Type; each is answered in its own version
 - 🎯 **Discovery Support**: Built-in DISCO (Discovery) document generation
 - 📱 **Responsive Design**: Mobile-friendly service documentation interface
 

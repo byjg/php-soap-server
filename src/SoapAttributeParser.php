@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace ByJG\SoapServer;
 
+use ByJG\Serializer\ObjectCopy;
 use ByJG\SoapServer\Attributes\SoapOperation;
 use ByJG\SoapServer\Attributes\SoapParameter as SoapParameterAttribute;
 use ByJG\SoapServer\Attributes\SoapService;
@@ -14,8 +15,10 @@ use ReflectionException;
 use ReflectionMethod;
 use ReflectionNamedType;
 use ReflectionParameter;
+use ReflectionProperty;
 use ReflectionType;
 use ReflectionUnionType;
+use stdClass;
 
 /**
  * SoapAttributeParser - Parses PHP attributes to create SOAP service configuration
@@ -145,11 +148,19 @@ class SoapAttributeParser
 
             // Create executor that calls the method on the service instance
             $methodName = $method->getName();
-            $config->executor = function(array $params) use ($reflection, $methodName) {
+            $args = $config->args;
+            $config->executor = function(array $params) use ($reflection, $methodName, $args) {
                 // Get or create instance
                 static $instance = null;
                 if ($instance === null) {
                     $instance = $reflection->newInstance();
+                }
+
+                // ext-soap decodes a complex type into stdClass; the method is typed with the class
+                foreach ($args as $arg) {
+                    if (is_string($arg->type) && class_exists($arg->type) && ($params[$arg->name] ?? null) instanceof stdClass) {
+                        $params[$arg->name] = self::toComplexType($params[$arg->name], $arg->type);
+                    }
                 }
 
                 // Call method with named arguments, so omitted optional parameters keep their defaults
@@ -161,6 +172,30 @@ class SoapAttributeParser
         }
 
         return $soapItems;
+    }
+
+    /**
+     * Build an object of the declared class from the stdClass ext-soap decoded, including the
+     * properties typed with a class (nested complex types).
+     *
+     * @param class-string $className
+     */
+    private static function toComplexType(stdClass $value, string $className): object
+    {
+        $source = (array)$value;
+        foreach ((new ReflectionClass($className))->getProperties(ReflectionProperty::IS_PUBLIC) as $property) {
+            $type = $property->getType();
+            $typeName = $type instanceof ReflectionNamedType ? $type->getName() : '';
+            $name = $property->getName();
+            if (class_exists($typeName) && ($source[$name] ?? null) instanceof stdClass) {
+                $source[$name] = self::toComplexType($source[$name], $typeName);
+            }
+        }
+
+        $target = new $className();
+        ObjectCopy::copy($source, $target);
+        /** @var object $target */
+        return $target;
     }
 
     /**

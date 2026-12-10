@@ -1,8 +1,5 @@
 # Changelog - Version 7.0
 
-> **Status: in development.** This document tracks changes landing on the `7.0` branch.
-> Nothing here is released yet, and the contents may still change.
-
 ## Breaking Changes
 
 - The generated WSDL now uses valid XML Schema types: `bool` is emitted as `xsd:boolean` (was `xsd:bool`)
@@ -15,8 +12,21 @@
 - `?httpmethod` on an attribute-based service: a missing optional parameter shifted the parameters after it
   one position left, because the executor passed the arguments by position. They are now passed by name, so
   the omitted parameter takes its default value.
+- Attribute-based services: a complex-type parameter (`createUser(User $user)`) failed with a `TypeError`,
+  because PHP's SoapServer decodes it into a `stdClass`. It is now copied into the declared class, nested
+  complex-type properties included. Programmatic executors still receive the `stdClass`.
+- SOAP 1.2 requests were answered with the service's HTML page: a request was recognised as SOAP only by
+  its `SOAPAction` header, which SOAP 1.2 does not send. A request with Content-Type `application/soap+xml`
+  is now handled as SOAP too, and answered with that Content-Type.
+- A SOAP request was read from `php://input`, not from the request given to the handler (`SoapHandler`'s
+  `$request`, `SoapAttributeParser::parse($class, $request)`). The handler's request body is now used; for
+  a request from the globals that is still `php://input`.
 - `?httpmethod` with `contentType: 'application/xml'` and a non-string result: the result is now serialised
   to XML, as with `text/xml`. It used to fail with a `TypeError`.
+- `SoapHandler` passed `'encoding' => SOAP_ENCODED` (the integer `1`) to `SoapServer`, whose `encoding`
+  option is the character encoding of the strings (`'UTF-8'`, `'ISO-8859-1'`...). PHP 8.6 rejects it with a
+  `TypeError`. The option is no longer set, so `SoapServer` uses UTF-8; pass `['encoding' => '...']` in the
+  handler's `$options` for another one. `soapServerOptions` no longer contains `encoding`.
 
 ## Requirements
 
@@ -28,9 +38,6 @@
 - `byjg/jinja-php` is now `^7.0`.
 - `byjg/serializer` is now `^7.0`.
 - `byjg/webrequest` is now `^7.0`.
-
-While 7.0 is unreleased these resolve to `7.0.x-dev` from each component's
-`7.0` branch, via `minimum-stability: dev` with `prefer-stable: true`.
 
 ## Toolchain
 
