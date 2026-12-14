@@ -345,6 +345,13 @@ class SoapHandler
         $server->handle((string)$this->request->getBody());
         $output = ob_get_clean();
 
+        // SoapServer sends these with header(). The PSR-7 response carries its own: left behind,
+        // the Content-Length breaks the response if the caller sends another body (e.g. an error).
+        if (!headers_sent()) {
+            header_remove('Content-Type');
+            header_remove('Content-Length');
+        }
+
         return Response::getInstance(200)
             ->withHeader('Content-Type', $this->isSoap12Request() ? 'application/soap+xml; charset=utf-8' : 'text/xml')
             ->withBody(new MemoryStream($output));
