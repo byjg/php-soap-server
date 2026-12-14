@@ -18,6 +18,9 @@
 - SOAP 1.2 requests were answered with the service's HTML page: a request was recognised as SOAP only by
   its `SOAPAction` header, which SOAP 1.2 does not send. A request with Content-Type `application/soap+xml`
   is now handled as SOAP too, and answered with that Content-Type.
+- PHP's `SoapServer` sends `Content-Type` and `Content-Length` with `header()`, and they stayed behind the PSR-7
+  response the handler returns. If the caller then sent another body (e.g. an error page), it went out with the
+  `Content-Length` of the SOAP envelope, which a proxy answers with a 502. The handler now removes both.
 - A SOAP request was read from `php://input`, not from the request given to the handler (`SoapHandler`'s
   `$request`, `SoapAttributeParser::parse($class, $request)`). The handler's request body is now used; for
   a request from the globals that is still `php://input`.
